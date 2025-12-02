@@ -1,3 +1,4 @@
+import importlib
 import os
 from typing import List
 
@@ -7,9 +8,10 @@ from pydantic import BaseModel
 from livekit import api as lk_api
 
 # Optional: OpenAI client for chatbot
-try:
+_openai_spec = importlib.util.find_spec("openai")
+if _openai_spec:
     from openai import OpenAI  # new OpenAI client
-except ImportError:
+else:
     OpenAI = None  # type: ignore
 
 
