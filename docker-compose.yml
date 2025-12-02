@@ -1,0 +1,55 @@
+version: "3.9"
+
+services:
+  livekit:
+    image: livekit/livekit-server:latest
+    container_name: ptt-livekit
+    environment:
+      LIVEKIT_KEYS: "ptt_dev_1: 0123456789abcdef0123456789abcdef"
+      NODE_IP: "136.113.8.154"
+    command: ["--config", "/livekit.yaml"]
+    volumes:
+      - ./livekit/livekit.yaml:/livekit.yaml:ro
+    ports:
+      - "7880:7880"                # HTTP / WS signaling (nginx proxies /rtc here)
+      - "7881:7881"                # Optional second control port
+      - "50000-50012:50000-50012/udp"
+      - "59999:59999/udp"
+      - "60000:60000/udp"
+    restart: always
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ptt-backend
+    depends_on:
+      livekit:
+        condition: service_started
+    environment:
+      LIVEKIT_API_KEY: ptt_dev_1
+      LIVEKIT_API_SECRET: 0123456789abcdef0123456789abcdef
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+    ports:
+      - "8000:8000"
+    restart: always
+
+  nginx:
+    image: nginx:latest
+    container_name: ptt-nginx
+    depends_on:
+      backend:
+        condition: service_started
+      livekit:
+        condition: service_started
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    restart: always
+
+networks:
+  default:
+    name: ptt-stack_default

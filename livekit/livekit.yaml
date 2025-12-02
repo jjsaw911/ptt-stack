@@ -1,0 +1,20 @@
+keys:
+  # Must match LIVEKIT_KEYS and backend env:
+  ptt_dev_1: 0123456789abcdef0123456789abcdef
+
+# HTTP+WebSocket signaling
+port: 7880
+bind_addresses:
+  - 0.0.0.0
+
+rtc:
+  # UDP media ports (match your docker-compose mappings)
+  port_range_start: 50000
+  port_range_end: 50012
+
+  # TCP and UDP ports for RTC
+  tcp_port: 7881
+  udp_port: 7882
+
+logging:
+  level: info
